@@ -28,6 +28,9 @@ spec:
   dependsOn:
     - name: istio-base
       namespace: istio-system
+  values:
+    global:
+      hub: docker.io/istio
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
