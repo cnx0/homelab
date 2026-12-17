@@ -23,7 +23,7 @@ import yaml
 
 try:
     with open('config/vars.yaml') as stream:
-        domain = yaml.safe_load(stream)['global']['domain']
+        domain = yaml.safe_load(stream)['global']['cloudflare']['domain']
 except (yaml.YAMLError, KeyError, TypeError):
     sys.exit('Cannot read global.domain from config/vars.yaml')
 if not isinstance(domain, str) or not domain.strip():
