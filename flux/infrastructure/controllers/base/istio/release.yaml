@@ -18,7 +18,7 @@ spec:
       remediateLastFailure: true
   chart:
     spec:
-      version: "1.30.8"
+      version: "1.32.1"
       chart: istiod
       sourceRef:
         kind: HelmRepository
@@ -50,7 +50,7 @@ spec:
       retries: 3
   chart:
     spec:
-      version: "1.30.8"
+      version: "1.32.1"
       chart: gateway
       sourceRef:
         kind: HelmRepository
