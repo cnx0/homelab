@@ -5,19 +5,19 @@ metadata:
     namespace: cert-manager
 type: Opaque
 data:
-    token: ENC[AES256_GCM,data:s7MDtEDECpD3wO0uSHGBCBbz3TsV+4BKalBLoSOaR+kr+H/a4/+4OZYwznKQ1Xy9YUxrMvyH4+8xY1Aqc2X6eDVyS7BXVK9C,iv:Own8tw8JxwM+SnuIghYN69F+u/Qi54t1Je+wsmXQC40=,tag:JaOaPbslQIk28iTnjB3O7A==,type:str]
+    token: ENC[AES256_GCM,data:KqqkH52EUXag171YWrtvPvt9vAHvte6OCo5s33to+r+2kn0mThF+DSwgvYrSKHK10fPdIBgn6LsFRFZ8/Pd6ohQJVA+vX0ev,iv:r/yNq753tTE0j8vWvABa/AW7IyZkemN6eUs5lRhscdw=,tag:vmkrC8WpmezOUCfpsrPjuw==,type:str]
 sops:
     age:
-        - recipient: age1qmx9w72vdrj4k440knxu2vmt2jjq2l0hemlkwvjcyesv68dugs6s639vnj
-          enc: |
+        - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMeEJwTEJRaUY1UXJaVkVZ
-            MzJMZTYxcTZUQzFaL1lVRjNmYmd4bDRHS2hFClVtT3JOY1lVTXBWVmk4aFFOTENq
-            OEtDcGZwaHpKWG4yZFJaL25hQkRpL2cKLS0tIFA0eGdieGxFZkplS2lkNFVvS2F2
-            bFNDejZRd2dFT0l4Yk1sZ2JkdEQ0blEK35oDhqFS98IxrQcAgPssxzEqlgVsbtAC
-            Iac0TNOxd+zTHqtHQcq2MRxDZoF3vvbW+sScq2PtjuFSvtwZED6xRg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNci92NmJvclpESGtHMmdF
+            a2ozMmdmQTd2bUhQM2R6eWFVMk5uNHlDaXlBCkJEUDZuQ3kvVFpoVHBBZEhhdFRn
+            NUUxMzVjVjhvZmJybENoS3lvSEEwUG8KLS0tIFZhSFRaSWFJbndOdmhKVmNYdTBD
+            bHpKYTRrckZnZkpoblpPbnZXVjg4clEKqg1O/Sc9jQpUZfzWKckF32xvEbfz9uoV
+            AhnVYSbGeTiL8Qkfaud75YMtM9p1tgOeJaFZpw4U5666PJ7nD25pyw==
             -----END AGE ENCRYPTED FILE-----
-    lastmodified: "2026-06-15T06:30:40Z"
-    mac: ENC[AES256_GCM,data:oAnFsdt/7CzCbX24BENf6olmtwqLvjbKuld1XlePhEGPizBaHA5zF576K3YT8EzDMf7E6axnmzxJnA7DF22Q/45GUOVW6ty0Ng9EgzfvaSIiBR9P51tQfMrAJk2bTUirnFW2opJBchwgUJcfR5X9/oOE69x54y6Kpp5U4qzbpug=,iv:xV28VhVzCtdXewVT1MWt8JsmUWQoZshpT8VBnqv0SAw=,tag:B2tCUCVmyM0ixp8sntrjNQ==,type:str]
-    encrypted_regex: ^(data|key|password|token|secret|api_token|connection|username|password|apiKey|token_secret)$
-    version: 3.11.0
+          recipient: age1qmx9w72vdrj4k440knxu2vmt2jjq2l0hemlkwvjcyesv68dugs6s639vnj
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-17T07:18:18Z"
+    mac: ENC[AES256_GCM,data:eNAjqN0vkZ5jQviZ6gqAaCKiWTBYh5VlpWDg4R/jekmHOqPYk+ZrzgaKp1A5tuyLm7Kr9r3TUTxTmTygjK29O0zaKfHMkOz3MdQ7GiI+nCU4+ohG4YyWN2KFlxWfiGWciMk5Clf8lNFk+p59GLKNgq2s++DyMYN6SiwKcfyAPwc=,iv:CIJkLuHFTMaVlqFWCxSVz0p66p1aWAGTALkvnoJndro=,tag:weXeUrOGHYfkTiP7GWPmZA==,type:str]
+    version: 3.13.3
