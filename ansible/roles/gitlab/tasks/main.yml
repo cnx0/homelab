@@ -1,0 +1,118 @@
+---
+- name: Install and configure GitLab
+  become: true
+  become_method: sudo
+  become_user: root
+  block:
+    - name: Install prerequisites
+      ansible.builtin.apt:
+        name:
+          - curl
+          - ca-certificates
+          - gnupg
+          - apt-transport-https
+          - openssh-server
+          - tzdata
+          - perl
+        state: present
+        update_cache: true
+
+    - name: Ensure keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Fetch and dearmor GitLab GPG key
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl -fsSL https://packages.gitlab.com/gpgkey/gpg.key | gpg --dearmor > {{ gitlab_keyring_path }}
+      args:
+        creates: "{{ gitlab_keyring_path }}"
+        executable: /bin/bash
+
+    - name: Set correct permissions on keyring
+      ansible.builtin.file:
+        path: "{{ gitlab_keyring_path }}"
+        mode: "0644"
+
+    - name: Detect distribution codename
+      ansible.builtin.set_fact:
+        gitlab_dist: "{{ ansible_distribution_release }}"
+
+    - name: Add GitLab APT repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [signed-by={{ gitlab_keyring_path }}]
+          {{ gitlab_repo_base }}/{{ ansible_distribution | lower }}/
+          {{ gitlab_dist }} main
+        filename: "gitlab_{{ gitlab_edition }}"
+        state: present
+        update_cache: true
+
+    - name: Install GitLab package (pinned version)
+      ansible.builtin.apt:
+        name: "{{ gitlab_edition }}={{ gitlab_version }}"
+        state: present
+        allow_downgrade: false
+
+    - name: Deploy gitlab.rb configuration
+      ansible.builtin.template:
+        src: gitlab.rb.j2
+        dest: /etc/gitlab/gitlab.rb
+        owner: root
+        group: root
+        mode: "0600"
+      notify: Reconfigure gitlab
+
+    - name: Check whether GitLab has installed its systemd unit
+      ansible.builtin.command:
+        argv:
+          - systemctl
+          - --root=/
+          - list-unit-files
+          - --no-legend
+          - --no-pager
+          - gitlab-runsvdir.service
+      register: gitlab_runsvdir_unit
+      check_mode: false
+      changed_when: gitlab_runsvdir_unit.rc == 1
+      failed_when: >-
+        gitlab_runsvdir_unit.rc not in [0, 1] or
+        (gitlab_runsvdir_unit.rc == 1 and gitlab_runsvdir_unit.stderr | trim | length > 0)
+      notify: Reconfigure gitlab
+
+    - name: Apply GitLab configuration before starting the service
+      ansible.builtin.meta: flush_handlers
+
+    - name: Ensure gitlab-runsvdir service is running
+      ansible.builtin.systemd_service:
+        name: gitlab-runsvdir.service
+        state: started
+        enabled: true
+        daemon_reload: true
+      when: not ansible_check_mode or gitlab_runsvdir_unit.rc == 0
+
+    - name: Check for the initial GitLab root password file
+      ansible.builtin.stat:
+        path: /etc/gitlab/initial_root_password
+        get_checksum: false
+      register: gitlab_initial_root_password_file
+
+    - name: Show the initial GitLab root password when available
+      when:
+        - not ansible_check_mode
+        - gitlab_initial_root_password_file.stat.exists
+      block:
+        - name: Read the initial GitLab root password file
+          ansible.builtin.slurp:
+            src: /etc/gitlab/initial_root_password
+          register: gitlab_initial_root_password
+          no_log: true
+
+        - name: Print the initial GitLab root password
+          ansible.builtin.debug:
+            msg: >-
+              {{ (gitlab_initial_root_password.content | b64decode).splitlines()
+                 | select('match', '^Password:') | first
+                 | default('No Password entry found in /etc/gitlab/initial_root_password') }}

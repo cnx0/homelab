@@ -1,0 +1,87 @@
+---
+- name: Build and install Caddy
+  vars:
+    caddy_build_args:
+      - build
+      - "v{{ caddy_version }}"
+      - --with
+      - github.com/mholt/caddy-l4
+      - --with
+      - github.com/caddy-dns/cloudflare
+    caddy_cache_dir: /var/cache/caddy
+    caddy_build_key: "{{ ([xcaddy_version] + caddy_build_args) | join(' ') | hash('sha256') }}"
+    caddy_cached_binary: "{{ caddy_cache_dir }}/{{ caddy_build_key }}"
+  block:
+    - name: Check for cached Caddy binary
+      ansible.builtin.stat:
+        path: "{{ caddy_cached_binary }}"
+        get_checksum: false
+      register: caddy_build_cache
+
+    - name: Compile Caddy when the cached binary is missing
+      when: not caddy_build_cache.stat.exists and not ansible_check_mode
+      block:
+        - name: Install Caddy build dependencies
+          ansible.builtin.apt:
+            name:
+              - ca-certificates
+              - git
+              - golang-go
+            update_cache: true
+            cache_valid_time: 3600
+
+        - name: Create temporary Caddy build directory
+          ansible.builtin.tempfile:
+            state: directory
+            prefix: caddy-build-
+          register: caddy_build_dir
+
+        - name: Compile and cache Caddy
+          environment:
+            GOTOOLCHAIN: auto
+          block:
+            - name: Build xcaddy
+              ansible.builtin.command:
+                argv:
+                  - go
+                  - install
+                  - "github.com/caddyserver/xcaddy/cmd/xcaddy@v{{ xcaddy_version }}"
+              environment:
+                GOBIN: "{{ caddy_build_dir.path }}"
+
+            - name: Build Caddy with Layer 4 and Cloudflare DNS
+              ansible.builtin.command:
+                argv: "{{ [caddy_build_dir.path ~ '/xcaddy'] + caddy_build_args + ['--output', caddy_build_dir.path ~ '/caddy'] }}"
+
+            - name: Create Caddy build cache directory
+              ansible.builtin.file:
+                path: "{{ caddy_cache_dir }}"
+                state: directory
+                owner: root
+                group: root
+                mode: "0755"
+
+            - name: Cache compiled Caddy binary
+              ansible.builtin.copy:
+                src: "{{ caddy_build_dir.path }}/caddy"
+                dest: "{{ caddy_cached_binary }}"
+                remote_src: true
+                owner: root
+                group: root
+                mode: "0755"
+          always:
+            - name: Remove temporary Caddy build directory
+              ansible.builtin.file:
+                path: "{{ caddy_build_dir.path }}"
+                state: absent
+
+    - name: Install compiled Caddy binary
+      ansible.builtin.copy:
+        src: "{{ caddy_cached_binary }}"
+        dest: /usr/bin/caddy
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0755"
+      notify: Restart Caddy
+      when: not ansible_check_mode or caddy_build_cache.stat.exists

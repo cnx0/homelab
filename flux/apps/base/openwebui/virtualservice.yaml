@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: openwebui
+  namespace: openwebui
+spec:
+  hosts:
+    - llm.${cluster_name}.${cluster_subdomain}
+  gateways:
+    - istio-ingress/internal-gateway
+  http:
+    - route:
+        - destination:
+            host: openwebui-open-webui.openwebui.svc.cluster.local
+            port:
+              number: 80

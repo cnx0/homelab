@@ -1,0 +1,33 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: airflow
+  namespace: airflow
+spec:
+  releaseName: airflow
+  interval: 15m
+  timeout: 5m
+  install:
+    remediation:
+      retries: 5
+  upgrade:
+    remediation:
+      retries: 5
+  chart:
+    spec:
+      version: "1.22.0"
+      chart: airflow
+      sourceRef:
+        kind: HelmRepository
+        name: apache-airflow
+        namespace: airflow
+      interval: 5m
+  values:
+    postgresql:
+      enabled: false
+    createUserJob:
+      useHelmHooks: false
+      applyCustomEnv: false
+    migrateDatabaseJob:
+      useHelmHooks: false
+      applyCustomEnv: false

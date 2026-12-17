@@ -1,0 +1,39 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: open-webui
+  namespace: openwebui
+spec:
+  values:
+    extraEnvVars:
+      - name: OLLAMA_NUM_PARALLEL
+        value: "1"
+      - name: OLLAMA_FLASH_ATTENTION
+        value: "true"
+    replicaCount: 1
+    ollama:
+      enabled: true
+      ollama:
+        models:
+          pull:
+            - qwen2.5-coder:7b
+            - llama3
+            - qwen3.5:4b
+            - gemma3:4b
+          run:
+            - qwen3.5:4b
+            - llama3
+        gpu:
+          enabled: true
+          type: 'nvidia'
+      # runtimeClassName: nvidia
+      persistentVolume:
+        enabled: true
+        storageClass: "iscsi-fast"
+    pipelines:
+      enabled: false
+    persistence:
+      storageClass: "iscsi-fast"
+    logging:
+      level: "error"

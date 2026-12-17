@@ -1,0 +1,9 @@
+---
+- name: Configure common host settings
+  become: true
+  become_method: sudo
+  become_user: root
+  block:
+    - name: Set Timezone
+      community.general.timezone:
+        name: Asia/Vladivostok

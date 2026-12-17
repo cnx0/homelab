@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Vladivostok",
+  "schedule": ["before 6am"],
+  "labels": ["dependencies", "renovate"],
+  "osvVulnerabilityAlerts": true,
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "pre-commit hooks: автомерж только patch/digest",
+      "matchManagers": ["pre-commit"],
+      "matchUpdateTypes": ["patch", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Terraform providers: группировать minor/patch в один PR",
+      "matchManagers": ["terraform"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "terraform providers (minor/patch)"
+    },
+    {
+      "description": "Ansible collections одним PR",
+      "matchManagers": ["ansible"],
+      "groupName": "ansible collections"
+    },
+    {
+      "description": "Обновления чартов/образов требуют ручной проверки, пока нет CI",
+      "matchManagers": ["flux", "helm-values", "kubernetes"],
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Kubernetes version в манифестах Cluster API",
+      "fileMatch": ["^cluster-api/(core|dev)\\.yaml$"],
+      "matchStrings": ["version:\\s*v(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes/kubernetes"
+    },
+    {
+      "customType": "regex",
+      "description": "GitLab CE version в ansible-роли",
+      "fileMatch": ["^ansible/roles/gitlab/defaults/main\\.yml$"],
+      "matchStrings": ["gitlab_version:\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "gitlab/gitlab-ce"
+    }
+  ]
+}

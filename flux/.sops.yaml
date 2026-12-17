@@ -1,0 +1,9 @@
+creation_rules:
+  - path_regex: .*secret.*\.ya?ml$
+    encrypted_regex: '^(data|stringData)$'
+    age: >-
+      age1qmx9w72vdrj4k440knxu2vmt2jjq2l0hemlkwvjcyesv68dugs6s639vnj
+  - path_regex: .*values\.ya?ml$
+    encrypted_regex: '^(key|password|token|secret|api_token|connection|username|api[Kk]ey|token_secret|ADGUARD_ENDPOINT|ADGUARD_USERNAME|ADGUARD_PASSWORD|client-info\.yaml)$'
+    age: >-
+      age1qmx9w72vdrj4k440knxu2vmt2jjq2l0hemlkwvjcyesv68dugs6s639vnj

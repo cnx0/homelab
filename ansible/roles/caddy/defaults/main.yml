@@ -1,0 +1,4 @@
+---
+# defaults file for caddy
+caddy_version: "2.11.9"
+xcaddy_version: "0.4.7"

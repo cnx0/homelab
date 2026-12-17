@@ -1,0 +1,10 @@
+# https://gitlab.com/gitlab-org/charts/gitlab-runner/blob/main/values.yaml
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: gitlab-runner
+  namespace: gitlab-runner
+spec:
+  values:
+    gitlabUrl: "https://git.${cluster_subdomain}"

@@ -1,0 +1,22 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: vps
+  namespace: monitoring
+spec:
+  scheme: http
+  path: /metrics
+  staticConfigs:
+    - targets: ["de1.vpn.${cluster_subdomain}:9100"]
+      labels:
+        vps: DE1-U1HOST
+    - targets: ["nl1.vpn.${cluster_subdomain}:9100"]
+      labels:
+        vps: NL1-U1HOST
+    - targets: ["nl2.vpn.${cluster_subdomain}:9100"]
+      labels:
+        vps: NL2-U1HOST
+  relabelConfigs:
+    - action: replace
+      targetLabel: job
+      replacement: VPS

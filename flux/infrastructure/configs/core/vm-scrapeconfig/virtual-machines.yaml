@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: vm
+  namespace: monitoring
+spec:
+  path: /metrics
+  staticConfigs:
+    - targets: ["gitlab.int.${cluster_subdomain}:9100"]
+      labels:
+        vps: gitlab
+    - targets: ["vpn.int.${cluster_subdomain}:9100"]
+      labels:
+        vps: remnawave
+  relabelConfigs:
+    - action: replace
+      targetLabel: job
+      replacement: "VM"
+  scheme: http

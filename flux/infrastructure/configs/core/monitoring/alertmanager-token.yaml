@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: telegram-alertmanager
+    namespace: monitoring
+type: Opaque
+stringData:
+    token: ENC[AES256_GCM,data:msyfDvAD6XxNMF7EfZi8qLchV/ztDFAVY5/ozPOZ8iQwomf+6qclEJfdjH8teA==,iv:ujUZJ13EzYIx4r1OBxcjehmTJOCC0UsSVCBGFM9r9Fg=,tag:VcaAQB19o1dKvV+oUFg4Cw==,type:str]
+sops:
+    age:
+        - recipient: age1qmx9w72vdrj4k440knxu2vmt2jjq2l0hemlkwvjcyesv68dugs6s639vnj
+          enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByNzFlRzlIeUVMVGpJbk9P
+            cGxKVFZpLzJsWFVzZTlWSElVdTlPa3BZaXhFCkxpZTN5ekxUV0R3ZXBobnBsMlNn
+            MlJ2bWg4clFSWmltc1lVclJkWm1wdjAKLS0tIHdwWHJTUDgrdW9KbGV6RXA4d0JQ
+            YlplQm8vd2JJalpLbDU1VThNU0I2T1EKyvVnWVW4cMJkLpuoLMeaLuG66qzLi50G
+            h/D8LXCNwlrwlHcupTOZBSdvn0/1d0Da6UBx7oQdxFxV2wZJm53Iaw==
+            -----END AGE ENCRYPTED FILE-----
+    lastmodified: "2026-08-30T11:06:36Z"
+    mac: ENC[AES256_GCM,data:+igKfRsYVW0J/ycgfvgnibgT/+P9+DUmisvxMzXktbiQJbbFcl/8QhR4cHZ6PHH/K7gEVeg/cCi//Qj4N9KScz+uZ7TvfS5sbXYo3Wsns3+iw410jLilbL87yFn9OMYl2lv9hXWjr5VFFlGycYtemzPLgSdLWHUiAOfl4Puo1tk=,iv:kFW9yVpH4DWOXEkrZKz+lAJirEuWQ42GCZKevA5Tyvs=,tag:6YMCJ2pLcbiQhoHg/QGxpA==,type:str]
+    encrypted_regex: ^(data|key|password|token|secret|api_token|connection|username|password|apiKey|token_secret|ADGUARD_ENDPOINT|ADGUARD_USERNAME|ADGUARD_PASSWORD)$
+    version: 3.11.0

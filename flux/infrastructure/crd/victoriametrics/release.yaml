@@ -1,0 +1,15 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-operator-crds
+  namespace: flux-system
+spec:
+  interval: 60m
+  chart:
+    spec:
+      version: "0.15.2"
+      chart: victoria-metrics-operator-crds
+      sourceRef:
+        kind: HelmRepository
+        name: vm
+      interval: 5m

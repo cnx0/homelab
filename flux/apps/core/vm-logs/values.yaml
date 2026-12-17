@@ -1,0 +1,30 @@
+# https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-logs-single/values.yaml
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  values:
+    server:
+      persistentVolume:
+        storageClassName: "iscsi-slow"
+      syslog:
+        udp:
+          - name: syslog
+            value: :514
+            useLocalTimestamp: true
+            useRemoteIP: true
+            extraFields:
+              hostname: r1
+              device: mikrotik
+            streamFields:
+              - hostname
+              - device
+      service:
+        clusterIP: ""
+    dashboards:
+      enabled: true
+      labels:
+        grafana_dashboard: "1"

@@ -1,0 +1,19 @@
+machine:
+  sysctls:
+    net.netfilter.nf_conntrack_max: "262144"
+  time:
+    servers:
+      - ntp0.ntp-servers.net
+      - ntp1.ntp-servers.net
+      - ntp2.ntp-servers.net
+  kernel:
+    modules:
+      - name: br_netfilter
+cluster:
+  externalCloudProvider:
+    enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  $patch: delete

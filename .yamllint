@@ -1,0 +1,35 @@
+---
+extends: relaxed
+
+yaml-files:
+  - "*.yaml"
+  - "*.yml"
+  - ".yamllint"
+
+ignore: |
+  .git/
+  .terraform/
+  flux/**/gotk-components.yaml
+  flux/**/gotk-sync.yaml
+  flux/**/*dashboard.yaml
+  flux/**/*secret*.yaml
+  flux/**/*token*.yaml
+  flux/**/*config*.yaml
+
+rules:
+  document-start: disable
+  line-length:
+    max: 300
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  new-lines:
+    type: unix
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    allowed-values: ["true", "false", "on", "off"]
+    check-keys: false
+  key-duplicates: enable
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

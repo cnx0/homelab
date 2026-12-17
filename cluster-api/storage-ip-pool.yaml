@@ -1,0 +1,8 @@
+apiVersion: ipam.cluster.x-k8s.io/v1alpha2
+kind: GlobalInClusterIPPool
+metadata:
+  name: dev-storage-ipv4
+spec:
+  addresses:
+    - 192.168.100.3-192.168.100.254
+  prefix: 24

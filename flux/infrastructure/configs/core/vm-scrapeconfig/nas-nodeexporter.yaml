@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: nas
+  namespace: monitoring
+spec:
+  path: /metrics
+  staticConfigs:
+    - targets: ["nas.int.${cluster_subdomain}:9100"]
+      labels:
+        nas: NAS
+  relabelConfigs:
+    - action: replace
+      targetLabel: job
+      replacement: "NAS"
+  scheme: http

@@ -1,0 +1,23 @@
+# https://airflow.apache.org/docs/helm-chart/stable/parameters-ref.html
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: airflow
+  namespace: airflow
+spec:
+  values:
+    postgresql:
+      enabled: false
+    data:
+      metadataSecretName: "airflow-database"
+    workers:
+      persistence:
+        storageClassName: "iscsi-fast"
+        size: 50Gi
+    triggerer:
+      persistence:
+        storageClassName: "iscsi-fast"
+    redis:
+      persistence:
+        storageClassName: "iscsi-fast"

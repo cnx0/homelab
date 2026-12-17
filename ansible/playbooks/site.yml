@@ -1,0 +1,39 @@
+# playbooks/site.yml
+- name: Configure Docker access on VMs
+  hosts: vms
+  gather_facts: false
+  become: true
+  become_method: sudo
+  become_user: root
+  tasks:
+    - name: Ensure the Docker group exists
+      ansible.builtin.group:
+        name: docker
+        system: true
+
+    - name: Add the cloud-init user to the Docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+- name: Edge proxy
+  hosts: caddy
+  become: true
+  roles: [common, caddy]
+  vars_files:
+    - "{{ playbook_dir }}/../../config/vars.yaml"
+
+- name: GitLab
+  hosts: gitlab
+  become: true
+  roles: [common, gitlab]
+  vars_files:
+    - "{{ playbook_dir }}/../../config/vars.yaml"
+
+- name: Remnawave panel
+  hosts: vpn
+  become: true
+  roles: [common, remnawave]
+  vars_files:
+    - "{{ playbook_dir }}/../../config/vars.yaml"

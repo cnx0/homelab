@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adguard-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: adguard-exporter
+  template:
+    metadata:
+      labels:
+        app: adguard-exporter
+    spec:
+      containers:
+        - name: adguard-exporter
+          image: ghcr.io/cnx0/adguardhome-exporter:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: adguardhome-secret

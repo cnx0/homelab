@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mktxp-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: mktxp-exporter
+  template:
+    metadata:
+      labels:
+        app: mktxp-exporter
+    spec:
+      containers:
+        - name: mktxp-exporter
+          image: ghcr.io/akpw/mktxp:2.1.0
+          command: ["mktxp"]
+          args:
+            - --cfg-dir
+            - /mktxp_config
+            - export
+          resources:
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          volumeMounts:
+            - name: mktxp-config
+              mountPath: /mktxp_config
+            - name: mktxp-secret
+              mountPath: /mktxp_secrets
+          ports:
+            - containerPort: 49090
+      volumes:
+        - name: mktxp-config
+          secret:
+            secretName: mktxp-credentials
+        - name: mktxp-secret
+          secret:
+            secretName: mikrotik-secret

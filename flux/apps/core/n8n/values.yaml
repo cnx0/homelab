@@ -1,0 +1,27 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: n8n
+  namespace: n8n
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: n8n
+    namespace: n8n
+  values:
+    persistence:
+      enabled: true
+      storageClassName: "iscsi-fast"
+    secretRefs:
+      existingSecret: n8n-secret
+    database:
+      host: db-n8n-rw.db-n8n.svc.cluster.local
+      passwordSecret:
+        name: n8n-database
+        key: password
+    redis:
+      host: dragonfly-n8n.dragonfly-n8n.svc.cluster.local
+      username: ""
+      passwordSecret:
+        name: n8n-dragonfly
+        key: password

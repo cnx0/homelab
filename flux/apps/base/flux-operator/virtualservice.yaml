@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: flux-operator
+  namespace: flux-system
+spec:
+  hosts:
+    - flux.${cluster_name}.${cluster_subdomain}
+  gateways:
+    - istio-ingress/internal-gateway
+  http:
+    - route:
+        - destination:
+            host: flux-operator.flux-system.svc.cluster.local
+            port:
+              number: 9080

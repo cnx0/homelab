@@ -1,0 +1,13 @@
+global:
+  dns_domain: int.example.com
+  root_password: some-root-password-for-packer-vm
+  terraform:
+    bucket: "some-s3-bucket"
+  cloudflare:
+    zone_id: some-zone-id
+    domain: example.com
+  proxmox:
+    node: pve
+    username: root
+    host_ip: 203.0.113.2
+    vlan_id: 10

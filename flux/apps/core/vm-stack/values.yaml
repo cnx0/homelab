@@ -1,0 +1,131 @@
+# https://github.com/VictoriaMetrics/helm-charts/blob/master/charts/victoria-metrics-k8s-stack/values.yaml
+# https://github.com/grafana-community/helm-charts/blob/main/charts/grafana/values.yaml
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: metrics
+  namespace: monitoring
+spec:
+  values:
+    alertmanager:
+      spec:
+        disableNamespaceMatcher: true
+    defaultRules:
+      rules:
+        TargetDown:
+          spec:
+            expr: up == 0
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: 'Target down: {{ $labels.job }} / {{ $labels.instance }}'
+              description: 'Target {{ $labels.instance }} (job: {{ $labels.job }}) is unreachable for more than 5 minutes.'
+    vmagent:
+      rbac:
+        create: true
+        rules:
+          - apiGroups: ["monitoring.coreos.com"]
+            resources: ["servicemonitors", "podmonitors"]
+            verbs: ["get", "list", "watch"]
+    crds:
+      enabled: false
+    victoria-metrics-operator:
+      admissionWebhooks:
+        enable: false
+      crd:
+        create: false
+        cleanup:
+          enabled: true
+          image:
+            repository: alpine/kubectl:1.37.2
+    global:
+      clusterLabel: ${cluster_name}
+    external:
+      vl:
+        read:
+          url: http://logs-victoria-logs-single-server:9428
+        write:
+          url: http://logs-victoria-logs-single-server:8428
+    grafana:
+      enabled: true
+      sidecar:
+        dashboards:
+          enabled: true
+          label: grafana_dashboard
+          searchNamespace: monitoring
+      plugins:
+        - victoriametrics-logs-datasource
+      admin:
+        existingSecret: grafana-admin-credentials
+    defaultDashboards:
+      dashboards:
+        nodes-aix:
+          enabled: false
+        nodes-darwin:
+          enabled: false
+        prometheus:
+          enabled: false
+        prometheus-remote-write:
+          enabled: false
+        k8s-resources-windows-cluster:
+          enabled: false
+        k8s-resources-windows-pod:
+          enabled: false
+        k8s-resources-windows-namespace:
+          enabled: false
+        k8s-windows-cluster-rsrc-use:
+          enabled: false
+        k8s-windows-node-rsrc-use:
+          enabled: false
+    persistence:
+      type: pvc
+      enabled: true
+      storageClassName: "iscsi-slow"
+    vmsingle:
+      spec:
+        storage:
+          storageClassName: "iscsi-slow"
+    kubeScheduler:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
+    kubeEtcd:
+      enabled: false
+    kubeControllerManager:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
+    kubelet:
+      vmScrape:
+        spec:
+          relabelConfigs:
+            - sourceLabels:
+                - __meta_kubernetes_node_name
+              targetLabel: node
+
+            - sourceLabels:
+                - __meta_kubernetes_node_label_topology_kubernetes_io_region
+              targetLabel: region
+
+            - sourceLabels:
+                - __meta_kubernetes_node_label_topology_kubernetes_io_zone
+              targetLabel: zone
+
+            - sourceLabels:
+                - __metrics_path__
+              targetLabel: metrics_path
+
+            - replacement: kubelet
+              targetLabel: job

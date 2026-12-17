@@ -1,0 +1,16 @@
+---
+- name: "Reload Caddy"
+  become: true
+  become_method: sudo
+  become_user: root
+  systemd:
+    name: "caddy"
+    state: reloaded
+
+- name: "Restart Caddy"
+  become: true
+  become_method: sudo
+  become_user: root
+  systemd:
+    name: "caddy"
+    state: restarted

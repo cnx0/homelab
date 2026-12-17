@@ -1,0 +1,51 @@
+---
+- name: Install and configure Remnawave
+  become: true
+  become_method: sudo
+  become_user: root
+  block:
+    - name: Enable and start Docker
+      ansible.builtin.systemd_service:
+        name: docker.service
+        state: started
+        enabled: true
+
+    - name: Create Remnawave project directory
+      ansible.builtin.file:
+        path: "{{ remnawave_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Initialize Remnawave credentials
+      ansible.builtin.copy:
+        dest: "{{ remnawave_dir }}/.env"
+        content: |
+          POSTGRES_PASSWORD={{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['hexdigits']) }}
+          APP_SECRET={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}
+          METRICS_PASS={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}
+          WEBHOOK_SECRET_HEADER={{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['hexdigits']) }}
+        force: false
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Deploy Remnawave Compose configuration
+      ansible.builtin.template:
+        src: compose.yml.j2
+        dest: "{{ remnawave_dir }}/compose.yml"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Start Remnawave and wait for healthy services
+      community.docker.docker_compose_v2:
+        project_src: "{{ remnawave_dir }}"
+        state: present
+        pull: missing
+        wait: true
+        wait_timeout: 180
+      when: not ansible_check_mode

@@ -1,0 +1,22 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: db-n8n
+  namespace: db-n8n
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  bootstrap:
+    initdb:
+      database: n8n
+      owner: n8n
+      secret:
+        name: n8n-database
+  storage:
+    size: 10Gi
+    storageClass: "iscsi-fast"
+  monitoring:
+    enablePodMonitor: true
+  backup:
+    volumeSnapshot:
+      className: "nas-snapshot"

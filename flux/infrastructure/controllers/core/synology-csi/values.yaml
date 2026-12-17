@@ -1,0 +1,37 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: synology-csi
+  namespace: synology-csi
+spec:
+  values:
+    clientInfoSecret:
+      create: false
+    images:
+      plugin:
+        image: synology/synology-csi
+        pullPolicy: IfNotPresent
+        tag: v1.3.1
+    controller:
+      extraArgs:
+        - --log-level=debug
+        - --webapi-debug
+    node:
+      tolerations:
+        - operator: Exists
+      plugin:
+        extraArgs:
+          - --iscsiadm-path=/usr/local/sbin/iscsiadm
+    storageClasses:
+      iscsi-delete:
+        disabled: true
+      iscsi-retain:
+        disabled: true
+      nfs-delete:
+        disabled: true
+      nfs-retain:
+        disabled: true
+      smb-delete:
+        disabled: true
+      smb-retain:
+        disabled: true

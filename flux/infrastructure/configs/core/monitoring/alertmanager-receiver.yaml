@@ -1,0 +1,59 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlertmanagerConfig
+metadata:
+  name: telegram
+  namespace: monitoring
+spec:
+  route:
+    receiver: telegram
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+    routes:
+      - matchers:
+          - alertname="Watchdog"
+        receiver: "null"
+
+      - matchers:
+          - alertname="RecordingRulesNoData"
+        receiver: "null"
+
+      - matchers:
+          - alertname="InfoInhibitor"
+        receiver: "null"
+
+      - matchers:
+          - severity="info"
+        receiver: "null"
+
+      - matchers:
+          - severity="critical"
+        receiver: telegram
+
+      - matchers:
+          - severity="warning"
+        receiver: telegram
+    group_by:
+      - alertname
+      - namespace
+  receivers:
+    - name: "null"
+    - name: telegram
+      telegram_configs:
+        - bot_token:
+            name: telegram-alertmanager
+            key: token
+          chat_id: -1003833116214
+          send_resolved: true
+          parse_mode: HTML
+          message: |
+            {{ if eq .Status "firing" }}🔥 <b>{{ .CommonLabels.alertname }}</b>{{ else }}✅ <b>RESOLVED: {{ .CommonLabels.alertname }}</b>{{ end }}
+            {{- if .CommonLabels.severity }}
+            <b>Severity:</b> <code>{{ .CommonLabels.severity }}</code>{{- end }}
+            {{- if .CommonLabels.namespace }}
+            <b>Namespace:</b> <code>{{ .CommonLabels.namespace }}</code>{{- end }}
+            <b>{{ len .Alerts }} alert(s)</b>
+            {{- range .Alerts }}
+            • {{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}{{ if and (.Annotations.description) (ne $.CommonLabels.severity "info") }}
+              {{ .Annotations.description }}{{ end }}
+            {{- end }}

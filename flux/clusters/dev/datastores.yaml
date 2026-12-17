@@ -1,0 +1,29 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: datastores
+  namespace: flux-system
+spec:
+  suspend: true  # Enable once spec.path exists in Git.
+  dependsOn:
+    - name: configs
+  retryInterval: 1m
+  interval: 10m
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/infrastructure/datastores/dev
+  prune: true
+  wait: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substitute:
+      cluster_name: "dev"
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings
+        optional: false

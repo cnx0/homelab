@@ -1,0 +1,86 @@
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "100m"
+      max-file: "5"
+
+services:
+  remnawave:
+    <<: *service
+    image: {{ remnawave_backend_image | to_json }}
+    ports:
+      - {{ (remnawave_bind_address ~ ':3000:3000') | to_json }}
+    environment:
+      APP_PORT: "3000"
+      API_INSTANCES: "1"
+      METRICS_PORT: "3001"
+      REDIS_SOCKET: /var/run/valkey/valkey.sock
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD:?}@remnawave-db:5432/postgres"
+      APP_SECRET: "${APP_SECRET:?}"
+      METRICS_USER: admin
+      METRICS_PASS: "${METRICS_PASS:?}"
+      WEBHOOK_SECRET_HEADER: "${WEBHOOK_SECRET_HEADER:?}"
+      PANEL_DOMAIN: {{ remnawave_panel_domain | to_json }}
+      FRONT_END_DOMAIN: {{ remnawave_panel_domain | to_json }}
+      SUB_PUBLIC_DOMAIN: {{ (remnawave_panel_domain ~ '/api/sub') | to_json }}
+    volumes:
+      - valkey-socket:/var/run/valkey
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      remnawave-db:
+        condition: service_healthy
+      remnawave-redis:
+        condition: service_healthy
+
+  remnawave-db:
+    <<: *service
+    image: {{ remnawave_postgres_image | to_json }}
+    shm_size: 512mb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"
+      POSTGRES_DB: postgres
+      TZ: UTC
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  remnawave-redis:
+    <<: *service
+    image: {{ remnawave_valkey_image | to_json }}
+    command:
+      - valkey-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory-policy
+      - noeviction
+      - --unixsocket
+      - /var/run/valkey/valkey.sock
+      - --unixsocketperm
+      - "777"
+      - --port
+      - "0"
+    volumes:
+      - valkey-socket:/var/run/valkey
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-s", "/var/run/valkey/valkey.sock", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  valkey-socket:

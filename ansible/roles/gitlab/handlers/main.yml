@@ -1,0 +1,8 @@
+---
+# handlers file for gitlab
+- name: Reconfigure gitlab
+  become: true
+  become_method: sudo
+  become_user: root
+  ansible.builtin.command: gitlab-ctl reconfigure
+  changed_when: true

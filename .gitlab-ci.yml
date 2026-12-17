@@ -1,0 +1,122 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+stages:
+  - lint
+  - validate
+  - security
+
+# Быстрые проверки и автофиксеры — тот же конфиг, что локально.
+# terraform-хуки пропускаем: им нужен бинарь terraform, они покрыты джобой ниже.
+pre-commit:
+  stage: lint
+  image: python:3.13-alpine
+  variables:
+    SKIP: terraform_fmt,terraform_validate
+    PRE_COMMIT_HOME: ${CI_PROJECT_DIR}/.cache/pre-commit
+  cache:
+    key: pre-commit
+    paths:
+      - .cache/pre-commit
+  before_script:
+    - apk add --no-cache git
+    - pip install --no-cache-dir pre-commit
+  script:
+    - pre-commit run --all-files
+
+terraform-validate:
+  stage: validate
+  image: hashicorp/terraform:1.17.2
+  script:
+    - cd proxmox
+    - terraform fmt -check -recursive
+    - terraform init -backend=false -input=false
+    - terraform validate
+
+packer-validate:
+  stage: validate
+  image: hashicorp/packer:1.16.1
+  script:
+    - cd packer
+    - packer init .
+    - >-
+      packer validate
+      -var "proxmox_api_ip=127.0.0.1"
+      -var "proxmox_api_username=ci@pve!ci"
+      -var "proxmox_api_token_secret=00000000-0000-0000-0000-000000000000"
+      -var "proxmox_node_name=pve"
+      -var "node_exporter_version=1.9.1"
+      -var "root_password=ci-dummy-password"
+      -var "storage_disk=local-lvm"
+      -var "storage_iso=local"
+      -var "vm_id=1000"
+      -var "vm_name=debian-13-template"
+      -var "iso_url=https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13-amd64-netinst.iso"
+      -var "iso_hash=none"
+      .
+
+# Сборка всех overlays + схемная валидация.
+# -ignore-missing-schemas обязателен: CRD Flux/CNPG/Istio/etc. нет в реестре схем.
+# yq 'del(.sops)' обязателен: sops-метаданные в Secret ломают strict-схему
+# (additionalProperties), Flux расшифровывает их уже в кластере.
+kustomize-kubeconform:
+  stage: validate
+  image: alpine/k8s:1.36.0
+  script:
+    - apk add --no-cache curl
+    - >-
+      curl -sSL
+      https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+      | tar xz -C /usr/local/bin kubeconform
+    - >-
+      curl -sSL -o /usr/local/bin/yq
+      https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+      && chmod +x /usr/local/bin/yq
+    - |
+      for p in infrastructure/crd infrastructure/controllers/core infrastructure/configs/core infrastructure/datastores/core apps/core; do
+        echo "== $p"
+        kubectl kustomize "flux/$p" | yq 'del(.sops)' | kubeconform -strict -ignore-missing-schemas -summary
+      done
+
+# hosts.yml не коммитится (в .gitignore) — генерируем заглушку.
+# Vault password file нужен только для чтения конфига, расшифровка при syntax check не происходит.
+# ANSIBLE_CONFIG обязателен: checkout GitLab world-writable, и ansible.cfg
+# рядом с playbook игнорируется — без него теряется roles_path.
+ansible-syntax:
+  stage: validate
+  image: python:3.13-alpine
+  variables:
+    ANSIBLE_CONFIG: ${CI_PROJECT_DIR}/ansible/ansible.cfg
+  script:
+    - mkdir -p ~/.ansible && printf 'ci-dummy-vault-pass' > ~/.ansible/vault_pass && chmod 600 ~/.ansible/vault_pass
+    - pip install --no-cache-dir ansible
+    - cd ansible
+    - ansible-galaxy collection install -r requirements.yaml
+    - |
+      cat > inventory/ci-hosts.yml <<'EOF'
+      all:
+        children:
+          caddy:
+            hosts:
+              proxy:
+                ansible_host: "10.10.10.2"
+          gitlab:
+            hosts:
+              gitlab:
+                ansible_host: "10.10.10.3"
+      EOF
+    - ansible-playbook --syntax-check -i inventory/ci-hosts.yml playbooks/site.yml
+
+# Полная история: GIT_DEPTH 0 обязателен, иначе git-скан бессмысленен.
+gitleaks:
+  stage: security
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.24.3
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - gitleaks dir . --verbose
+    - gitleaks git . --verbose

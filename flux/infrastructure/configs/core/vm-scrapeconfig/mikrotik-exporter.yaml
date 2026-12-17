@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: mikrotik
+  namespace: monitoring
+spec:
+  path: /metrics
+  staticConfigs:
+    - targets: ['mktxp-exporter.monitoring.svc.cluster.local:49090']
+  relabelConfigs:
+    - action: replace
+      targetLabel: job
+      replacement: "mikrotik"
+  scheme: http

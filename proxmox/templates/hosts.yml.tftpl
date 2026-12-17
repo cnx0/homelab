@@ -1,0 +1,19 @@
+all:
+  hosts:
+%{ for name, host in hosts ~}
+    ${jsonencode(name)}:
+      ansible_host: ${jsonencode(host.address)}
+      ansible_user: ${jsonencode(host.user)}
+%{ endfor ~}
+  children:
+    vms:
+      hosts:
+%{ for name in vm_names ~}
+        ${jsonencode(name)}: {}
+%{ endfor ~}
+    caddy:
+      hosts:
+        proxy: {}
+    gitlab:
+      hosts:
+        gitlab: {}

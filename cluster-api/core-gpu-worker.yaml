@@ -1,0 +1,122 @@
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+kind: ProxmoxMachineTemplate
+metadata:
+  name: capi-core-worker-gpu
+  namespace: default
+spec:
+  template:
+    spec:
+      disks:
+        bootVolume:
+          disk: scsi0
+          sizeGb: 30
+      format: qcow2
+      full: true
+      memoryMiB: 16384
+      network:
+        networkDevices:
+          - name: net0
+            bridge: vmbr0
+            model: virtio
+            vlan: 10
+          - name: net1
+            bridge: vmbr1
+            model: virtio
+            ipPoolRef:
+              - apiGroup: ipam.cluster.x-k8s.io
+                kind: GlobalInClusterIPPool
+                name: dev-storage-ipv4
+      numCores: 4
+      numSockets: 1
+      sourceNode: pve
+      templateID: 1002
+      checks:
+        skipCloudInitStatus: true
+      metadataSettings:
+        providerIDInjection: true
+      tags:
+        - core
+        - gpu
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha3
+kind: TalosConfigTemplate
+metadata:
+  name: capi-core-worker-gpu-v2
+spec:
+  template:
+    spec:
+      generateType: worker
+      talosVersion: v1.14.2
+      strategicPatches:
+        - |
+          machine:
+            files:
+              - path: /etc/cri/conf.d/20-customization.part
+                op: create
+                content: |
+                  [plugins."io.containerd.cri.v1.images"]
+                    discard_unpacked_layers = false
+        - |
+          apiVersion: v1alpha1
+          kind: ResolverConfig
+          nameservers:
+            - address: 10.10.10.1
+        - |
+          machine:
+            features:
+              kubePrism:
+                enabled: true
+                port: 7445
+            nodeLabels:
+              accelerator: nvidia
+              gpu: "true"
+            nodeTaints:
+              nvidia.com/gpu: "true:NoSchedule"
+            kernel:
+              modules:
+                - name: nvidia
+                - name: nvidia_uvm
+                - name: nvidia_drm
+                - name: nvidia_modeset
+            sysctls:
+              net.core.bpf_jit_harden: "1"
+            time:
+              servers:
+                - ntp0.ntp-servers.net
+                - ntp1.ntp-servers.net
+                - ntp2.ntp-servers.net
+            kubelet:
+              extraArgs:
+                cloud-provider: external
+                rotate-server-certificates: "true"
+            install:
+              disk: /dev/sda
+              image: factory.talos.dev/nocloud-installer/c21fe6ab53999ddf284e2fead08c128b2bd5cec8788deb21b3684f6bf479cab7:v1.14.2
+---
+apiVersion: cluster.x-k8s.io/v1beta2
+kind: MachineDeployment
+metadata:
+  name: capi-core-worker-gpu
+  namespace: default
+spec:
+  clusterName: core
+  replicas: 1
+  selector:
+    matchLabels: null
+  template:
+    metadata:
+      labels:
+        node-role.kubernetes.io/gpu: ""
+        nvidia.com/gpu.present: "true"
+    spec:
+      clusterName: core
+      bootstrap:
+        configRef:
+          apiGroup: bootstrap.cluster.x-k8s.io
+          kind: TalosConfigTemplate
+          name: capi-core-worker-gpu-v2
+      infrastructureRef:
+        apiGroup: infrastructure.cluster.x-k8s.io
+        kind: ProxmoxMachineTemplate
+        name: capi-core-worker-gpu
+      version: v1.36.0

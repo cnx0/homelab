@@ -1,0 +1,33 @@
+.env
+.env.*
+config/vars.yaml
+clusterctl.local.yaml
+clusterctl.local.yaml.*
+ansible/inventory/hosts.yml
+
+# Local cluster credentials and temporary exports
+/kubeconfig
+/talosconfig
+/*.kubeconfig
+/*.talosconfig
+/.kubeconfig.??????
+/.talosconfig.??????
+/.*.kubeconfig.??????
+/.*.talosconfig.??????
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.auto.tfvars
+*.tfplan
+
+# Secrets
+*.agekey
+*.pem
+vault_pass
+.vault_pass
+
+# Packer
+*.auto.pkrvars.hcl
+downloaded_iso_path/

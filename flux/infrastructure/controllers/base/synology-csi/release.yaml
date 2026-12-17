@@ -1,0 +1,24 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: synology-csi
+  namespace: synology-csi
+spec:
+  releaseName: synology-csi
+  interval: 15m
+  timeout: 5m
+  install:
+    remediation:
+      retries: 5
+  upgrade:
+    remediation:
+      retries: 5
+  chart:
+    spec:
+      version: "0.11.4"
+      chart: synology-csi
+      sourceRef:
+        kind: HelmRepository
+        name: synology-csi
+        namespace: synology-csi
+      interval: 5m

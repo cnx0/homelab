@@ -1,0 +1,22 @@
+apiVersion: addons.cluster.x-k8s.io/v1alpha1
+kind: HelmChartProxy
+metadata:
+  name: flux-operator
+spec:
+  version: "0.65.0"
+  clusterSelector:
+    matchLabels:
+      flux-operator: enabled
+  repoURL: oci://ghcr.io/controlplaneio-fluxcd/charts
+  chartName: flux-operator
+  releaseName: flux-operator
+  namespace: flux-system
+  options:
+    waitForJobs: true
+    wait: true
+    timeout: 5m
+    install:
+      createNamespace: true
+  valuesTemplate: |
+      web:
+        enabled: true

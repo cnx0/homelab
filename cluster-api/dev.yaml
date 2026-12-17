@@ -1,0 +1,265 @@
+apiVersion: cluster.x-k8s.io/v1beta2
+kind: Cluster
+metadata:
+  name: dev
+  namespace: default
+  labels:
+    cilium: enabled
+    nvidia-operator: disabled
+    flux-operator: enabled
+spec:
+  controlPlaneRef:
+    apiGroup: controlplane.cluster.x-k8s.io
+    kind: TalosControlPlane
+    name: capi-dev-cp
+  infrastructureRef:
+    apiGroup: infrastructure.cluster.x-k8s.io
+    kind: ProxmoxCluster
+    name: pve-dev-cluster
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+kind: ProxmoxCluster
+metadata:
+  name: pve-dev-cluster
+  namespace: default
+spec:
+  schedulerHints:
+    memoryAdjustment: 0
+  allowedNodes:
+    - pve
+  controlPlaneEndpoint:
+    host: 10.10.20.2
+    port: 6443
+  dnsServers:
+    - 10.10.20.1
+  ipv4Config:
+    addresses:
+      - 10.10.20.3-10.10.20.10
+    gateway: 10.10.20.1
+    prefix: 24
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+kind: ProxmoxMachineTemplate
+metadata:
+  name: capi-dev-cp
+  namespace: default
+spec:
+  template:
+    spec:
+      disks:
+        bootVolume:
+          disk: scsi0
+          sizeGb: 30
+      format: qcow2
+      full: true
+      memoryMiB: 8192
+      network:
+        networkDevices:
+          - name: net0
+            bridge: vmbr0
+            model: virtio
+            vlan: 20
+          - name: net1
+            bridge: vmbr1
+            model: virtio
+            ipPoolRef:
+              - apiGroup: ipam.cluster.x-k8s.io
+                kind: GlobalInClusterIPPool
+                name: dev-storage-ipv4
+      numCores: 4
+      numSockets: 1
+      sourceNode: pve
+      templateID: 1001
+      checks:
+        skipCloudInitStatus: true
+      metadataSettings:
+        providerIDInjection: true
+      tags:
+        - dev
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+kind: ProxmoxMachineTemplate
+metadata:
+  name: capi-dev-worker
+  namespace: default
+spec:
+  template:
+    spec:
+      disks:
+        bootVolume:
+          disk: scsi0
+          sizeGb: 30
+      format: qcow2
+      full: true
+      memoryMiB: 8192
+      network:
+        networkDevices:
+          - name: net0
+            bridge: vmbr0
+            model: virtio
+            vlan: 20
+          - name: net1
+            bridge: vmbr1
+            model: virtio
+            ipPoolRef:
+              - apiGroup: ipam.cluster.x-k8s.io
+                kind: GlobalInClusterIPPool
+                name: dev-storage-ipv4
+      numCores: 4
+      numSockets: 1
+      sourceNode: pve
+      templateID: 1001
+      checks:
+        skipCloudInitStatus: true
+      metadataSettings:
+        providerIDInjection: true
+      tags:
+        - dev
+---
+apiVersion: controlplane.cluster.x-k8s.io/v1alpha3
+kind: TalosControlPlane
+metadata:
+  name: capi-dev-cp
+spec:
+  version: v1.36.0
+  replicas: 3
+  infrastructureTemplate:
+    kind: ProxmoxMachineTemplate
+    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha2
+    name: capi-dev-cp
+    namespace: default
+  controlPlaneConfig:
+    controlplane:
+      generateType: controlplane
+      strategicPatches:
+        - |
+          machine:
+            files:
+              - path: /etc/cri/conf.d/20-customization.part
+                op: create
+                content: |
+                  [plugins."io.containerd.cri.v1.images"]
+                    discard_unpacked_layers = false
+        - |
+          apiVersion: v1alpha1
+          kind: ResolverConfig
+          nameservers:
+            - address: 10.10.20.1
+        - |
+          machine:
+            network:
+              interfaces:
+                - interface: eth0
+                  dhcp: false
+                  vip:
+                    ip: 10.10.20.2
+            time:
+              servers:
+                - ntp0.ntp-servers.net
+                - ntp1.ntp-servers.net
+                - ntp2.ntp-servers.net
+            sysctls:
+              net.netfilter.nf_conntrack_max: "262144"
+            kernel:
+              modules:
+                - name: br_netfilter
+            features:
+              kubePrism:
+                enabled: true
+                port: 7445
+              kubernetesTalosAPIAccess:
+                enabled: true
+                allowedRoles:
+                  - os:reader
+                allowedKubernetesNamespaces:
+                  - kube-system
+            kubelet:
+              extraArgs:
+                cloud-provider: external
+                rotate-server-certificates: "true"
+            install:
+              disk: /dev/sda
+              image: ghcr.io/siderolabs/installer:v1.14.2
+              extraKernelArgs:
+                - net.ifnames=0
+          cluster:
+            controllerManager:
+              extraArgs:
+                bind-address: "0.0.0.0"
+            scheduler:
+              extraArgs:
+                bind-address: "0.0.0.0"
+            network:
+              cni:
+                name: none
+            proxy:
+              disabled: true
+            externalCloudProvider:
+              enabled: true
+              manifests:
+                - https://raw.githubusercontent.com/siderolabs/talos-cloud-controller-manager/refs/tags/v1.14.0/docs/deploy/cloud-controller-manager.yml
+                - https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/refs/tags/v0.12.1/deploy/standalone-install.yaml
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha3
+kind: TalosConfigTemplate
+metadata:
+  name: capi-dev-worker-v2
+spec:
+  template:
+    spec:
+      generateType: worker
+      talosVersion: v1.14.2
+      strategicPatches:
+        - |
+          apiVersion: v1alpha1
+          kind: ResolverConfig
+          nameservers:
+            - address: 10.10.20.1
+        - |
+          machine:
+            features:
+              kubePrism:
+                enabled: true
+                port: 7445
+            time:
+              servers:
+                - ntp0.ntp-servers.net
+                - ntp1.ntp-servers.net
+                - ntp2.ntp-servers.net
+            kubelet:
+              extraArgs:
+                cloud-provider: external
+                rotate-server-certificates: "true"
+            install:
+              disk: /dev/sda
+              image: ghcr.io/siderolabs/installer:v1.14.2
+---
+apiVersion: cluster.x-k8s.io/v1beta2
+kind: MachineDeployment
+metadata:
+  name: capi-dev-worker
+  namespace: default
+  annotations:
+    cluster.x-k8s.io/cluster-api-autoscaler-node-group-min-size: "1"
+    cluster.x-k8s.io/cluster-api-autoscaler-node-group-max-size: "6"
+    capacity.cluster-autoscaler.kubernetes.io/memory: "8G"
+    capacity.cluster-autoscaler.kubernetes.io/cpu: "4"
+    capacity.cluster-autoscaler.kubernetes.io/ephemeral-disk: "30Gi"
+spec:
+  clusterName: dev
+  replicas: 1
+  selector:
+    matchLabels: null
+  template:
+    spec:
+      bootstrap:
+        configRef:
+          apiGroup: bootstrap.cluster.x-k8s.io
+          kind: TalosConfigTemplate
+          name: capi-dev-worker-v2
+      clusterName: dev
+      infrastructureRef:
+        apiGroup: infrastructure.cluster.x-k8s.io
+        kind: ProxmoxMachineTemplate
+        name: capi-dev-worker
+      version: v1.36.0

@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: airflow
+  namespace: airflow
+spec:
+  hosts:
+    - airflow.${cluster_name}.${cluster_subdomain}
+  gateways:
+    - istio-ingress/internal-gateway
+  http:
+    - route:
+        - destination:
+            host: airflow-api-server.airflow.svc.cluster.local
+            port:
+              number: 8080

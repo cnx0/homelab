@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: vmlogs
+  namespace: monitoring
+spec:
+  hosts:
+    - logs.${cluster_name}.${cluster_subdomain}
+  gateways:
+    - istio-ingress/internal-gateway
+  http:
+    - route:
+        - destination:
+            host: logs-victoria-logs-single-server.monitoring.svc.cluster.local
+            port:
+              number: 9428

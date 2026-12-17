@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: n8n
+  namespace: n8n
+spec:
+  interval: 12h
+  url: oci://ghcr.io/n8n-io/n8n-helm-chart/n8n
+  ref:
+    tag: "1.19.0"

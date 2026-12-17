@@ -1,0 +1,90 @@
+{
+        admin localhost:2019
+        https_port 443
+
+        email root@{{global.domain}}
+        acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+
+        layer4 {
+                :2222 { # gitlab
+                        route {
+                                proxy {{ hostvars['gitlab'].ansible_host }}:22
+                        }
+                }
+        }
+}
+
+*.{{global.domain}} {
+
+        handle {
+                respond 404
+        }
+
+        tls {
+                dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        }
+
+        @bgp host bgp.{{global.domain}}
+        handle @bgp {
+                reverse_proxy 10.10.3.5:8080
+        }
+
+        @dns host dns.{{global.domain}}
+        handle @dns {
+                reverse_proxy 10.10.3.2:80
+        }
+
+        @s3 host s3.{{global.domain}}
+        handle @s3 {
+                reverse_proxy 10.10.0.4:9000
+        }
+
+        @s3console host s3console.{{global.domain}}
+        handle @s3console {
+                reverse_proxy 10.10.0.4:9001
+        }
+
+        @gitlab host git.{{global.domain}}
+        handle @gitlab {
+                reverse_proxy {{ hostvars['gitlab'].ansible_host }}:80
+        }
+
+        @vaultwarden host pass.{{global.domain}}
+        handle @vaultwarden {
+                reverse_proxy 10.10.0.4:9080
+        }
+
+        @vpn-panel host panel.{{global.domain}}
+        handle @vpn-panel {
+                reverse_proxy {{ hostvars['vpn'].ansible_host }}:3000
+        }
+
+        @nas host nas.{{global.domain}}
+        handle @nas {
+                reverse_proxy 10.10.0.4:5001 {
+                        transport http {
+                                tls_insecure_skip_verify
+                        }
+                }
+        }
+
+        @pve host pve.{{global.domain}}
+        handle @pve {
+                reverse_proxy {{ global.proxmox.host_ip }}:8006 {
+                        transport http {
+                                tls_insecure_skip_verify
+                        }
+                }
+        }
+}
+
+*.ext.{{global.domain}} {
+        tls {
+                dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        }
+
+        @vpn-sub host sub.ext.{{global.domain}}
+        handle @vpn-sub {
+                reverse_proxy {{ hostvars['vpn'].ansible_host }}:3010
+        }
+}

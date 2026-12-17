@@ -1,0 +1,7 @@
+---
+remnawave_dir: /opt/remnawave
+remnawave_panel_domain: "panel.{{ global.domain }}"
+remnawave_bind_address: "{{ ansible_host }}"
+remnawave_backend_image: "remnawave/backend:3.4.11"
+remnawave_postgres_image: "postgres:18.4"
+remnawave_valkey_image: "valkey/valkey:9-alpine"

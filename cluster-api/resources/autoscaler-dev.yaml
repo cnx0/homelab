@@ -1,0 +1,8 @@
+cloudProvider: clusterapi
+autoDiscovery:
+  clusterName: dev
+  namespace: default
+clusterAPIKubeconfigSecret: dev-kubeconfig
+clusterAPIMode: kubeconfig-incluster
+extraEnv:
+  CAPI_VERSION: v1beta2

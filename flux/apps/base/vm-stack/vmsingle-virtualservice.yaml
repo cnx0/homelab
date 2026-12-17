@@ -1,0 +1,16 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: vm
+  namespace: monitoring
+spec:
+  hosts:
+    - vm.${cluster_name}.${cluster_subdomain}
+  gateways:
+    - istio-ingress/internal-gateway
+  http:
+    - route:
+        - destination:
+            host: vmsingle-vm-victoria-metrics-k8s-stack.monitoring.svc.cluster.local
+            port:
+              number: 8428
