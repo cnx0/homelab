@@ -12,7 +12,7 @@ stages:
 # terraform-хуки пропускаем: им нужен бинарь terraform, они покрыты джобой ниже.
 pre-commit:
   stage: lint
-  image: python:3.13-alpine
+  image: python:3.15-alpine
   variables:
     SKIP: terraform_fmt,terraform_validate
     PRE_COMMIT_HOME: ${CI_PROJECT_DIR}/.cache/pre-commit
@@ -86,7 +86,7 @@ kustomize-kubeconform:
 # рядом с playbook игнорируется — без него теряется roles_path.
 ansible-syntax:
   stage: validate
-  image: python:3.13-alpine
+  image: python:3.15-alpine
   variables:
     ANSIBLE_CONFIG: ${CI_PROJECT_DIR}/ansible/ansible.cfg
   script:
