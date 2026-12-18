@@ -2,7 +2,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.123.0"
+      version = "0.126.0"
     }
 
     talos = {
@@ -12,7 +12,7 @@ terraform {
 
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = "5.29.0"
+      version = "5.30.0"
     }
 
     local = {
@@ -21,7 +21,7 @@ terraform {
     }
   }
 
-  required_version = "1.17.2"
+  required_version = "1.17.3"
 
   backend "s3" {
     bucket = ""
