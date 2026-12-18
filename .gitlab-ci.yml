@@ -37,7 +37,7 @@ terraform-validate:
 
 packer-validate:
   stage: validate
-  image: hashicorp/packer:1.16.1
+  image: hashicorp/packer:1.16.3
   script:
     - cd packer
     - packer init .
