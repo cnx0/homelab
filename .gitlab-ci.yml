@@ -113,7 +113,7 @@ ansible-syntax:
 gitleaks:
   stage: security
   image:
-    name: ghcr.io/gitleaks/gitleaks:v8.24.3
+    name: ghcr.io/gitleaks/gitleaks:v8.30.1
     entrypoint: [""]
   variables:
     GIT_DEPTH: "0"
