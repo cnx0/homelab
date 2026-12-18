@@ -121,7 +121,7 @@ kind: TalosControlPlane
 metadata:
   name: capi-dev-cp
 spec:
-  version: v1.36.0
+  version: v1.38.0
   replicas: 3
   infrastructureTemplate:
     kind: ProxmoxMachineTemplate
@@ -262,4 +262,4 @@ spec:
         apiGroup: infrastructure.cluster.x-k8s.io
         kind: ProxmoxMachineTemplate
         name: capi-dev-worker
-      version: v1.36.0
+      version: v1.38.0
