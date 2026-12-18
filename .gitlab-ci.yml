@@ -28,7 +28,7 @@ pre-commit:
 
 terraform-validate:
   stage: validate
-  image: hashicorp/terraform:1.17.2
+  image: hashicorp/terraform:1.17.3
   script:
     - cd proxmox
     - terraform fmt -check -recursive
