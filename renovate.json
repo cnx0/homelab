@@ -35,7 +35,9 @@
     {
       "customType": "regex",
       "description": "Kubernetes version в манифестах Cluster API",
-      "fileMatch": ["^cluster-api/(core|dev)\\.yaml$"],
+      "managerFilePatterns": [
+        "/^cluster-api/(core|dev)\\.yaml$/"
+      ],
       "matchStrings": ["version:\\s*v(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "kubernetes/kubernetes"
@@ -43,7 +45,9 @@
     {
       "customType": "regex",
       "description": "GitLab CE version в ansible-роли",
-      "fileMatch": ["^ansible/roles/gitlab/defaults/main\\.yml$"],
+      "managerFilePatterns": [
+        "/^ansible/roles/gitlab/defaults/main\\.yml$/"
+      ],
       "matchStrings": ["gitlab_version:\\s*\"(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "gitlab/gitlab-ce"
