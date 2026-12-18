@@ -1,6 +1,6 @@
 ---
 # defaults file for gitlab
 gitlab_edition: gitlab-ce
-gitlab_version: "19.2.1-ce.0"
+gitlab_version: "19.7.0-ce.0"
 gitlab_repo_base: "https://packages.gitlab.com/gitlab/{{ gitlab_edition }}"
 gitlab_keyring_path: /etc/apt/keyrings/gitlab_{{ gitlab_edition }}-archive-keyring.gpg
