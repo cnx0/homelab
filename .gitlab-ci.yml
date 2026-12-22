@@ -63,7 +63,7 @@ packer-validate:
 # (additionalProperties), Flux расшифровывает их уже в кластере.
 kustomize-kubeconform:
   stage: validate
-  image: alpine/k8s:1.37.4
+  image: alpine/k8s:1.38.0
   script:
     - apk add --no-cache curl
     - >-
