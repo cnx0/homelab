@@ -10,6 +10,9 @@ spec:
     - targets: ["de1.vpn.${cluster_subdomain}:9100"]
       labels:
         vps: DE1-U1HOST
+    - targets: ["de2.vpn.${cluster_subdomain}:9100"]
+      labels:
+        vps: DE2-VDSOK
     - targets: ["nl1.vpn.${cluster_subdomain}:9100"]
       labels:
         vps: NL1-U1HOST
