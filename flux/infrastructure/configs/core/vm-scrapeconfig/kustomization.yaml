@@ -2,6 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - virtual-machines.yaml
-  # - vps-nodeexporter.yaml
+  - vps-nodeexporter.yaml
   - mikrotik-exporter.yaml
   - nas-nodeexporter.yaml
